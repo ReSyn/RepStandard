@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import CameraTest from './CameraTest'
 import { Activity, ArrowRight, Award, CalendarDays, Check, ChevronRight, CircleHelp, Dumbbell, Flame, Gauge, House, Menu, Settings2, ShieldCheck, Sparkles, Target, Trophy, UserRound, X } from 'lucide-react'
 
 type Goal = 'General fitness' | 'Build strength' | 'Improve endurance' | 'Build consistency' | 'Improve technique'
@@ -75,7 +76,7 @@ export default function App() {
         </div>
       </section>}
 
-      {page === 'Workouts' && <section className="content simple-page"><span className="eyebrow">TRAINING LIBRARY</span><h1>Workouts<span className="period">.</span></h1><p className="intro">Your guided sessions are being built in the next stage. The plan will adapt to your selected goal and keep recovery in the schedule.</p><div className="empty-state"><div className="placeholder-icon"><Dumbbell size={25}/></div><h3>Workout engine is next</h3><p>We're building real camera tracking before presenting workouts as ready.</p><span className="tag">STAGE 2 IN PROGRESS</span></div></section>}
+      {page === 'Workouts' && <section className="content simple-page"><span className="eyebrow">TRAINING LIBRARY</span><h1>Workouts<span className="period">.</span></h1><p className="intro">First, let's make sure your camera can track movement accurately. This test does not count reps or prescribe a workout.</p><CameraTest /></section>}
       {page === 'Progress' && <section className="content simple-page"><span className="eyebrow">YOUR JOURNEY</span><h1>Progress<span className="period">.</span></h1><p className="intro">Your history, rank and achievements will appear here as you complete sessions.</p><div className="empty-state"><Trophy size={27}/><h3>Your story starts with session one</h3><p>No made-up stats. Completed workouts will be recorded here.</p></div></section>}
       {page === 'Profile' && <section className="content simple-page"><span className="eyebrow">YOUR ACCOUNT</span><h1>Profile<span className="period">.</span></h1><div className="profile-panel"><div className="avatar large">A</div><div><h3>{profile.name}</h3><p>Local profile · This device</p></div></div><div className="goal-banner profile-goal"><div className="goal-icon"><Target size={21}/></div><div className="goal-copy"><span className="eyebrow">CURRENT GOAL</span><strong>{profile.goal ?? 'Not selected'}</strong><p>{chosenGoal?.detail ?? 'Choose a goal to shape your training.'}</p></div><button className="text-action" onClick={() => {setSelectedGoal(profile.goal ?? 'Build strength'); setGoalOpen(true)}}>Change <ArrowRight size={15}/></button></div><div className="privacy-card"><ShieldCheck/><div><strong>Local-first privacy</strong><p>Your goal and profile are saved in this browser. No account required.</p></div></div></section>}
     </main>
