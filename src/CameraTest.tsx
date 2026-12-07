@@ -61,14 +61,24 @@ export default function CameraTest() {
       const vision = await FilesetResolver.forVisionTasks(
         'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
       )
-      landmarkerRef.current = await PoseLandmarker.createFromOptions(vision, {
+      const modelOptions = {
         baseOptions: {
-          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
-          delegate: 'GPU'
+          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
         },
-        runningMode: 'VIDEO',
+        runningMode: 'VIDEO' as const,
         numPoses: 1
-      })
+      }
+      try {
+        landmarkerRef.current = await PoseLandmarker.createFromOptions(vision, {
+          ...modelOptions,
+          baseOptions: { ...modelOptions.baseOptions, delegate: 'GPU' }
+        })
+      } catch {
+        landmarkerRef.current = await PoseLandmarker.createFromOptions(vision, {
+          ...modelOptions,
+          baseOptions: { ...modelOptions.baseOptions, delegate: 'CPU' }
+        })
+      }
       activeRef.current = true
       setStatus('tracking')
       setMessage('Tracking is active. Move into view and check the landmark overlay.')
