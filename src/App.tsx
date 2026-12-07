@@ -12,7 +12,7 @@ const goals: { title: Goal; detail: string; icon: typeof Activity }[] = [
   { title: 'Build consistency', detail: 'Create a flexible routine that fits real life.', icon: CalendarDays },
   { title: 'Improve technique', detail: 'Focus on controlled movement and useful form cues.', icon: Target },
 ]
-const defaultProfile: Profile = { goal: null, name: 'Athlete', onboardingComplete: false }
+const defaultProfile: Profile = { goal: 'Build strength', name: 'Athlete', onboardingComplete: true }
 
 function readProfile(): Profile {
   try {
