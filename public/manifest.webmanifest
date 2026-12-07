@@ -1,0 +1,11 @@
+{
+  "name": "RepStandard",
+  "short_name": "RepStandard",
+  "description": "Train with intention.",
+  "start_url": "/RepStandard/",
+  "scope": "/RepStandard/",
+  "display": "standalone",
+  "background_color": "#10120f",
+  "theme_color": "#10120f",
+  "icons": [{ "src": "/RepStandard/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
