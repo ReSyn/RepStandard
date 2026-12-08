@@ -105,7 +105,7 @@ export default function CameraCoach({ exercise, target, sets = 2 }: Props) {
       setComplete(true)
       stopCamera()
     }
-  }, [rest, status, setNumber, sets, target])
+  }, [rest, status, setNumber, sets, target, reps])
 
   const startCamera = async () => {
     if (!mode) return
