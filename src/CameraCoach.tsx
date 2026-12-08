@@ -22,7 +22,7 @@ const angle = (a: any, b: any, c: any) => {
   return degrees
 }
 const visible = (p: any) => !!p && (p.visibility ?? 1) > .55
-const angleMetric = (landmarks: any[], mode: Mode) => {
+const angleMetric = (landmarks: any[]) => {
   const sides = [[11,13,15],[12,14,16]]
   const values = sides.filter(([s,e,w]) => visible(landmarks[s]) && visible(landmarks[e]) && visible(landmarks[w]))
     .map(([s,e,w]) => angle(landmarks[s],landmarks[e],landmarks[w]))
@@ -30,7 +30,7 @@ const angleMetric = (landmarks: any[], mode: Mode) => {
   return values.reduce((a,b) => a+b,0) / values.length
 }
 const metricFor = (landmarks: any[], mode: Mode) => {
-  if (mode !== 'lateral') return angleMetric(landmarks, mode)
+  if (mode !== 'lateral') return angleMetric(landmarks)
   const values = [[11,15],[12,16]].filter(([s,w]) => visible(landmarks[s]) && visible(landmarks[w]))
     .map(([s,w]) => landmarks[s].y - landmarks[w].y)
   return values.length ? Math.max(...values) : null
