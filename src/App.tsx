@@ -69,7 +69,7 @@ export default function App() {
         <div className="section-heading"><div><span className="eyebrow">THE BASICS</span><h2>Your training at a glance</h2></div><span className="muted-label">STAGE 01 · FOUNDATION</span></div>
         <div className="stat-grid">
           <article className="stat-card"><div className="stat-top"><span>Current rank</span><Award size={17}/></div><strong className="stat-value">Sheep</strong><span className="stat-foot">Your starting point</span><div className="rank-track"><i/></div></article>
-          <article className="stat-card"><div className="stat-top"><span>Sessions completed</span><Activity size={17}/></div><strong className="stat-value">—</strong><span className="stat-foot">Your strength journey starts here</span></article>
+          <article className="stat-card"><div className="stat-top"><span>Sessions completed</span><Activity size={17}/></div><strong className="stat-value">{sessionCount}</strong><span className="stat-foot">Sessions you chose to log</span></article>
           <article className="stat-card"><div className="stat-top"><span>Achievements</span><Trophy size={17}/></div><strong className="stat-value">0 <small>/ 64</small></strong><span className="stat-foot">Plenty to discover</span></article>
         </div>
         <div className="lower-grid">
