@@ -22,23 +22,30 @@ const angle = (a: any, b: any, c: any) => {
   return degrees
 }
 const visible = (p: any) => !!p && (p.visibility ?? 1) > .55
-const angleMetric = (landmarks: any[]) => {
-  // Require both arms: averaging one visible arm with a missing/occluded arm
-  // makes the measurement jump and can create false repetitions.
+const armAngleMetric = (landmarks: any[], allowOneSide = false) => {
   const sides = [[11,13,15],[12,14,16]]
-  if (!sides.every(([s,e,w]) => visible(landmarks[s]) && visible(landmarks[e]) && visible(landmarks[w]))) return null
-  const values = sides.map(([s,e,w]) => angle(landmarks[s],landmarks[e],landmarks[w]))
-  return (values[0] + values[1]) / 2
+  const usable = sides
+    .filter(([s,e,w]) => visible(landmarks[s]) && visible(landmarks[e]) && visible(landmarks[w]))
+    .map(([s,e,w]) => ({
+      score: Math.min(landmarks[s].visibility ?? 1, landmarks[e].visibility ?? 1, landmarks[w].visibility ?? 1),
+      value: angle(landmarks[s],landmarks[e],landmarks[w]),
+    }))
+    .sort((a,b) => b.score - a.score)
+  if (!usable.length || (!allowOneSide && usable.length < 2)) return null
+  // A side-view push-up often hides the far arm. Track the clearest elbow
+  // instead of averaging it with an occluded or poorly estimated far arm.
+  return allowOneSide ? usable[0].value : (usable[0].value + usable[1].value) / 2
 }
 const metricFor = (landmarks: any[], mode: Mode) => {
-  if (mode !== 'lateral') return angleMetric(landmarks)
+  if (mode === 'push') return armAngleMetric(landmarks, true)
+  if (mode !== 'lateral') return armAngleMetric(landmarks)
   const values = [[11,15],[12,16]].filter(([s,w]) => visible(landmarks[s]) && visible(landmarks[w]))
     .map(([s,w]) => landmarks[s].y - landmarks[w].y)
   return values.length ? Math.max(...values) : null
 }
 const thresholds: Record<Mode, { low: number; high: number; direction: 'return' | 'lower' }> = {
   curl: { low: 65, high: 145, direction: 'return' },
-  push: { low: 95, high: 155, direction: 'return' },
+  push: { low: 125, high: 150, direction: 'return' },
   press: { low: 95, high: 155, direction: 'return' },
   row: { low: 100, high: 155, direction: 'return' },
   triceps: { low: 100, high: 155, direction: 'return' },
