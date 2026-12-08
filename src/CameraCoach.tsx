@@ -197,7 +197,15 @@ export default function CameraCoach({ exercise, target, sets = 2 }: Props) {
               }
               ctx.lineWidth = Math.max(2,canvas.width/420)
               ctx.strokeStyle = '#007aff'; ctx.fillStyle = '#7db7ff'
-              const links: [number,number][] = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]]
+              // MediaPipe Pose has 33 landmarks. Draw the face outline,
+              // shoulders, arms, torso, legs and feet (not just a few upper-body points).
+              const links: [number,number][] = [
+                [0,1],[1,2],[2,3],[3,7],[0,4],[4,5],[5,6],[6,8],[9,10],
+                [11,12],[11,13],[13,15],[15,17],[15,19],[15,21],
+                [12,14],[14,16],[16,18],[16,20],[16,22],
+                [11,23],[12,24],[23,24],[23,25],[25,27],[27,29],[29,31],[27,31],
+                [24,26],[26,28],[28,30],[30,32],[28,32]
+              ]
               for (const [a,b] of links) {
                 const p=landmarks[a], q=landmarks[b]
                 if (visible(p) && visible(q)) { ctx.beginPath(); ctx.moveTo(p.x*canvas.width,p.y*canvas.height); ctx.lineTo(q.x*canvas.width,q.y*canvas.height); ctx.stroke() }
