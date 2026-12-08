@@ -29,7 +29,7 @@ export default function App() {
   const [goalOpen, setGoalOpen] = useState(!readProfile().onboardingComplete)
   const [selectedGoal, setSelectedGoal] = useState<Goal>(profile.goal ?? 'Build strength')
   const [mobileMenu, setMobileMenu] = useState(false)
-  const [sessionCount, setSessionCount] = useState(() => { try { return JSON.parse(localStorage.getItem('repstandard-sessions-v1') || '[]').length } catch { return 0 } })
+  const [sessionCount, setSessionCount] = useState<number>(() => { try { return JSON.parse(localStorage.getItem('repstandard-sessions-v1') || '[]').length as number } catch { return 0 } })
 
   useEffect(() => {
     localStorage.setItem('repstandard-profile-v1', JSON.stringify(profile))
