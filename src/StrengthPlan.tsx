@@ -60,7 +60,7 @@ export default function StrengthPlan({ onComplete }: { onComplete: () => void })
             <input type="checkbox" checked={!!checked[key]} onChange={e => setChecked(v => ({ ...v, [key]: e.target.checked }))}/>
             <span className="exercise-check"><Check size={14}/></span>
             <span className="exercise-info"><strong>{exercise.name}</strong><b>{exercise.dose}</b><small>{exercise.cue}</small><small className="easier-option">Easier option: {exercise.easier}</small></span>
-          </label>
+          </label></div>
         })}
       </div>
       <div className="session-footer"><span>{doneCount} of {session.exercises.length} movements checked</span><button className="primary-button" disabled={doneCount !== session.exercises.length || !!logged[session.id]} onClick={finish}>{logged[session.id] ? 'Session logged' : 'Finish & log session'}</button></div>
