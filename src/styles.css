@@ -64,3 +64,39 @@ button,.nav-item,.goal-pill,.text-action,.primary-button,.session-switch button,
 .ai-studio-next{padding:12px;background:#20291a;border:1px solid #37432c;border-radius:7px}
 .ai-studio-next span{color:#aab29f}.ai-studio-next strong{color:#edf3e4}
 @media(max-width:650px){.ai-studio{padding:14px}.ai-studio-head{flex-direction:column}.ai-studio-head h2{font-size:20px}.ai-studio-camera{aspect-ratio:4/3}.ai-studio-actions>*{width:100%}.ai-capture-progress>div:first-child{align-items:flex-start;flex-direction:column}.ai-capture-progress span{text-align:left}.ai-dataset-row{align-items:flex-start;flex-direction:column}.ai-dataset-row button{width:100%}}
+
+
+/* Live camera coach: keep the preview and pose overlay in the same coordinate space. */
+.camera-coach{width:100%;margin-top:12px;display:grid;gap:12px}
+.coach-start,.coach-actions button,.coach-top>button,.coach-complete button{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--separator);border-radius:12px;background:var(--secondary-background);color:var(--label);font:600 14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.coach-start{background:var(--system-blue);border-color:var(--system-blue);color:white}
+.coach-panel{width:100%;display:grid;gap:14px;padding:16px;background:var(--secondary-background);border:1px solid var(--separator);border-radius:18px;box-shadow:var(--shadow)}
+.coach-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.coach-top>div{display:grid;gap:3px}
+.coach-top strong{font-size:16px;font-weight:650}
+.coach-top small{font-size:12px;color:var(--secondary-label)}
+.coach-top>button{width:44px;padding:0}
+.coach-camera{position:relative;width:100%;aspect-ratio:16/9;max-height:560px;min-height:220px;overflow:hidden;border-radius:14px;background:#111;isolation:isolate}
+.coach-camera video,.coach-camera canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.coach-camera video{z-index:0}
+.coach-camera canvas{z-index:1;pointer-events:none}
+.coach-detect{position:absolute;z-index:2;left:12px;top:12px;padding:7px 10px;border-radius:999px;background:#101820d9;color:#fff;font:600 10px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:.06em}
+.coach-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.coach-stats>div{display:grid;gap:3px;padding:12px;border-radius:12px;background:var(--tertiary-background);text-align:center}
+.coach-stats strong{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.coach-stats span{font-size:10px;color:var(--secondary-label);font-weight:650;letter-spacing:.08em}
+.coach-progress{height:6px;border-radius:99px;background:var(--fill);overflow:hidden}
+.coach-progress i{display:block;height:100%;background:var(--system-blue);border-radius:99px;transition:width .15s}
+.coach-message{margin:0;font-size:13px;color:var(--secondary-label);line-height:1.5}
+.coach-actions{display:flex;flex-wrap:wrap;gap:8px}
+.coach-privacy{display:flex;align-items:center;gap:7px;margin:0;font-size:11px;color:var(--secondary-label)}
+.coach-privacy svg{flex:none;color:var(--system-green)}
+.coach-rest{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--tertiary-background)}
+.coach-rest>div{display:grid;gap:2px;flex:1}
+.coach-rest strong{font-size:13px}.coach-rest span{font-size:12px;color:var(--secondary-label)}
+.coach-rest button{min-height:40px;padding:0 12px;border:0;border-radius:9px;background:var(--system-blue);color:white}
+.coach-complete{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px;border-radius:12px;background:var(--tertiary-background)}
+.coach-complete>svg{color:var(--system-green)}.coach-complete strong{flex:1;font-size:14px}
+.coach-unavailable{display:flex;align-items:center;gap:9px;padding:12px;border-radius:12px;background:var(--tertiary-background);font-size:13px;color:var(--secondary-label)}
+.coach-unavailable svg{flex:none}
+@media(max-width:650px){.coach-panel{padding:12px}.coach-camera{aspect-ratio:4/3;min-height:200px}.coach-stats strong{font-size:19px}.coach-actions>*{flex:1}}
