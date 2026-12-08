@@ -73,11 +73,11 @@ export default function StrengthPlan({ onComplete }: { onComplete: () => void })
         {session.exercises.map((exercise, i) => {
           const key = session.id + i
           const showSection = i === 0 || session.exercises[i - 1].section !== exercise.section
-          return <div className="exercise-group" key={key}>{showSection && <h3 className="exercise-group-title">{exercise.section}</h3>}<label className={checked[key] ? 'exercise-row exercise-done' : 'exercise-row'}>
-            <input type="checkbox" checked={!!checked[key]} onChange={e => setChecked(v => ({ ...v, [key]: e.target.checked }))}/>
+          return <div className="exercise-group" key={key}>{showSection && <h3 className="exercise-group-title">{exercise.section}</h3>}<div className={checked[key] ? 'exercise-row exercise-done' : 'exercise-row'}>
+            <input type="checkbox" aria-label={`Mark ${exercise.name} complete`} checked={!!checked[key]} onChange={e => setChecked(v => ({ ...v, [key]: e.target.checked }))}/>
             <span className="exercise-check"><Check size={14}/></span>
-            <span className="exercise-info"><strong>{exercise.name}</strong><b>{exercise.dose}</b><small>Equipment: {exercise.equipment}</small><small>{exercise.cue}</small><small className="easier-option">Easier option: {exercise.easier}</small><CameraCoach exercise={exercise.name} target={Number(exercise.dose.match(/×\s*(?:\d+–)?(\d+)\s*reps/)?.[1] ?? 10)} sets={2}/></span>
-          </label></div>
+            <div className="exercise-info"><strong>{exercise.name}</strong><b>{exercise.dose}</b><small>Equipment: {exercise.equipment}</small><small>{exercise.cue}</small><small className="easier-option">Easier option: {exercise.easier}</small><CameraCoach exercise={exercise.name} target={Number(exercise.dose.match(/×\s*(?:\d+–)?(\d+)\s*reps/)?.[1] ?? 10)} sets={2}/></div>
+          </div></div>
         })}
       </div>
       <div className="session-footer"><span>{doneCount} of {session.exercises.length} movements checked</span><button className="primary-button" disabled={doneCount !== session.exercises.length || !!logged[logKey]} onClick={finish}>{logged[logKey] ? 'Session logged today' : 'Finish & log session'}</button></div>
