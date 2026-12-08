@@ -6,6 +6,7 @@ type Props = { exercise: string; target: number; sets?: number }
 type Mode = 'curl' | 'push' | 'press' | 'row' | 'triceps' | 'lateral'
 const modeFor = (name: string): Mode | null => {
   const n = name.toLowerCase()
+  if (n.includes('single-arm') || n.includes('per side')) return null
   if (n.includes('push-up')) return 'push'
   if (n.includes('biceps curl') || n.includes('hammer curl')) return 'curl'
   if (n.includes('shoulder press')) return 'press'
@@ -63,7 +64,13 @@ export default function CameraCoach({ exercise, target, sets = 2 }: Props) {
   const [complete, setComplete] = useState(false)
   const [paused, setPaused] = useState(false)
   const targetRef = useRef(target)
+  const restRef = useRef(rest)
+  const pausedRef = useRef(paused)
+  const completeRef = useRef(complete)
   targetRef.current = target
+  restRef.current = rest
+  pausedRef.current = paused
+  completeRef.current = complete
 
   const stopCamera = () => {
     activeRef.current = false
@@ -142,7 +149,7 @@ export default function CameraCoach({ exercise, target, sets = 2 }: Props) {
               setDetected(true)
               const metric = metricFor(landmarks, mode)
               const t = thresholds[mode]
-              if (metric !== null && rest === 0 && !paused && !complete) {
+              if (metric !== null && restRef.current === 0 && !pausedRef.current && !completeRef.current && repsRef.current < targetRef.current) {
                 if (mode === 'lateral') {
                   if (metric >= t.high) armedRef.current = true
                   if (metric <= t.low && armedRef.current) {
