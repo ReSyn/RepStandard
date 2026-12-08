@@ -21,7 +21,7 @@ const angle = (a: any, b: any, c: any) => {
   if (degrees > 180) degrees = 360 - degrees
   return degrees
 }
-const visible = (p: any) => !!p && (p.visibility ?? 1) > .55
+const visible = (p: any) => !!p && (p.visibility ?? 1) > .35
 const armAngleMetric = (landmarks: any[], allowOneSide = false) => {
   const sides = [[11,13,15],[12,14,16]]
   const usable = sides
@@ -45,7 +45,7 @@ const metricFor = (landmarks: any[], mode: Mode) => {
 }
 const thresholds: Record<Mode, { low: number; high: number; direction: 'return' | 'lower' }> = {
   curl: { low: 65, high: 145, direction: 'return' },
-  push: { low: 125, high: 150, direction: 'return' },
+  push: { low: 140, high: 155, direction: 'return' },
   press: { low: 95, high: 155, direction: 'return' },
   row: { low: 100, high: 155, direction: 'return' },
   triceps: { low: 100, high: 155, direction: 'return' },
@@ -70,6 +70,7 @@ export default function CameraCoach({ exercise, target, sets = 2 }: Props) {
   const [status, setStatus] = useState<'idle'|'starting'|'tracking'|'error'>('idle')
   const [message, setMessage] = useState('Start the camera when you are ready.')
   const [detected, setDetected] = useState(false)
+  const [debugAngle, setDebugAngle] = useState<number | null>(null)
   const [reps, setReps] = useState(0)
   const [setNumber, setSetNumber] = useState(1)
   const [rest, setRest] = useState(0)
@@ -121,6 +122,11 @@ export default function CameraCoach({ exercise, target, sets = 2 }: Props) {
 
   const startCamera = async () => {
     if (!mode) return
+    smoothedMetricRef.current = null
+    phaseRef.current = 'seeking-start'
+    candidateSinceRef.current = null
+    lastRepAtRef.current = 0
+    setDebugAngle(null)
     setOpen(true)
     setStatus('starting')
     setMessage('Requesting camera permission…')
@@ -160,6 +166,7 @@ export default function CameraCoach({ exercise, target, sets = 2 }: Props) {
             if (landmarks?.length) {
               setDetected(true)
               const metric = metricFor(landmarks, mode)
+              setDebugAngle(metric === null ? null : Math.round(metric))
               const t = thresholds[mode]
               const now = performance.now()
               const canCount = restRef.current === 0 && !pausedRef.current && !completeRef.current && repsRef.current < targetRef.current
@@ -247,7 +254,7 @@ export default function CameraCoach({ exercise, target, sets = 2 }: Props) {
       {rest > 0 && <div className="coach-rest"><Clock3 size={18}/><div><strong>Rest time</strong><span>Next set starts in {mmss(rest)}</span></div><button onClick={() => setRest(0)}>Skip</button></div>}
       {status === 'starting' && <p className="coach-message"><LoaderCircle className="spin" size={14}/>{message}</p>}
       {status === 'error' && <p className="coach-message">{message}</p>}
-      {status === 'tracking' && <p className="coach-message">{detected ? 'Camera tracking is active. Keep the movement smooth and visible.' : 'Step back until your upper body is visible.'}</p>}
+      {status === 'tracking' && <p className="coach-message">{detected ? (mode === 'push' ? (debugAngle === null ? 'Show at least one complete shoulder–elbow–wrist chain to the camera.' : `Elbow angle: ${debugAngle}°. Lower until below 140°, then press back up past 155°.`) : 'Camera tracking is active. Keep the movement smooth and visible.') : 'Step back until your upper body is visible.'}</p>}
       <div className="coach-actions">{status === 'tracking' && <button onClick={() => setPaused(v => !v)}>{paused ? <Play size={14}/> : <Pause size={14}/>} {paused ? 'Resume counting' : 'Pause'}</button>}<button onClick={restart}><RotateCcw size={14}/> Reset set</button></div>
       <p className="coach-privacy"><ShieldCheck size={13}/> Processed on this device. No video is recorded or uploaded by RepStandard.</p>
     </div>}
