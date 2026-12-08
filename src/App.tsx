@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import CameraTest from './CameraTest'
-import { Activity, ArrowRight, Award, CalendarDays, Check, ChevronRight, CircleHelp, Dumbbell, Flame, Gauge, House, Menu, Settings2, ShieldCheck, Sparkles, Target, Trophy, UserRound, X } from 'lucide-react'
+import { Activity, ArrowRight, Award, CalendarDays, Check, ChevronRight, Dumbbell, Gauge, House, Menu, Settings2, ShieldCheck, Target, Trophy, UserRound, X } from 'lucide-react'
 
 type Goal = 'General fitness' | 'Build strength' | 'Improve endurance' | 'Build consistency' | 'Improve technique'
 type Page = 'Overview' | 'Workouts' | 'Progress' | 'Profile'
