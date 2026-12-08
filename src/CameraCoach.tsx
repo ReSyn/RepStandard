@@ -23,11 +23,12 @@ const angle = (a: any, b: any, c: any) => {
 }
 const visible = (p: any) => !!p && (p.visibility ?? 1) > .55
 const angleMetric = (landmarks: any[]) => {
+  // Require both arms: averaging one visible arm with a missing/occluded arm
+  // makes the measurement jump and can create false repetitions.
   const sides = [[11,13,15],[12,14,16]]
-  const values = sides.filter(([s,e,w]) => visible(landmarks[s]) && visible(landmarks[e]) && visible(landmarks[w]))
-    .map(([s,e,w]) => angle(landmarks[s],landmarks[e],landmarks[w]))
-  if (!values.length) return null
-  return values.reduce((a,b) => a+b,0) / values.length
+  if (!sides.every(([s,e,w]) => visible(landmarks[s]) && visible(landmarks[e]) && visible(landmarks[w]))) return null
+  const values = sides.map(([s,e,w]) => angle(landmarks[s],landmarks[e],landmarks[w]))
+  return (values[0] + values[1]) / 2
 }
 const metricFor = (landmarks: any[], mode: Mode) => {
   if (mode !== 'lateral') return angleMetric(landmarks)
@@ -53,6 +54,10 @@ export default function CameraCoach({ exercise, target, sets = 2 }: Props) {
   const frameRef = useRef<number>(0)
   const activeRef = useRef(false)
   const armedRef = useRef(false)
+  const smoothedMetricRef = useRef<number | null>(null)
+  const phaseRef = useRef<'seeking-start'|'ready'|'seeking-end'>('seeking-start')
+  const candidateSinceRef = useRef<number | null>(null)
+  const lastRepAtRef = useRef(0)
   const repsRef = useRef(0)
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<'idle'|'starting'|'tracking'|'error'>('idle')
@@ -149,21 +154,45 @@ export default function CameraCoach({ exercise, target, sets = 2 }: Props) {
               setDetected(true)
               const metric = metricFor(landmarks, mode)
               const t = thresholds[mode]
-              if (metric !== null && restRef.current === 0 && !pausedRef.current && !completeRef.current && repsRef.current < targetRef.current) {
-                if (mode === 'lateral') {
-                  if (metric >= t.high) armedRef.current = true
-                  if (metric <= t.low && armedRef.current) {
-                    armedRef.current = false
-                    repsRef.current += 1
-                    setReps(repsRef.current)
+              const now = performance.now()
+              const canCount = restRef.current === 0 && !pausedRef.current && !completeRef.current && repsRef.current < targetRef.current
+              if (metric === null) {
+                // Lost/occluded joints invalidate the current movement cycle.
+                smoothedMetricRef.current = null
+                phaseRef.current = 'seeking-start'
+                candidateSinceRef.current = null
+              } else if (canCount) {
+                // Smooth frame-to-frame pose jitter before checking movement phases.
+                const previous = smoothedMetricRef.current
+                const smooth = previous === null ? metric : previous + 0.25 * (metric - previous)
+                smoothedMetricRef.current = smooth
+                const startReached = mode === 'lateral' ? smooth <= t.low : smooth <= t.low
+                const endReached = mode === 'lateral' ? smooth >= t.high : smooth >= t.high
+                const condition = phaseRef.current === 'seeking-start'
+                  ? startReached
+                  : phaseRef.current === 'ready' ? endReached : startReached
+                if (condition) {
+                  if (candidateSinceRef.current === null) candidateSinceRef.current = now
+                  // A position must remain stable briefly; single-frame spikes are ignored.
+                  if (now - candidateSinceRef.current >= 160) {
+                    if (phaseRef.current === 'seeking-start') {
+                      phaseRef.current = 'ready'
+                      candidateSinceRef.current = null
+                    } else if (phaseRef.current === 'ready' && endReached) {
+                      if (now - lastRepAtRef.current >= 650) {
+                        repsRef.current += 1
+                        setReps(repsRef.current)
+                        lastRepAtRef.current = now
+                        phaseRef.current = 'seeking-start'
+                      }
+                      candidateSinceRef.current = null
+                    } else if (phaseRef.current === 'seeking-end' && startReached) {
+                      phaseRef.current = 'ready'
+                      candidateSinceRef.current = null
+                    }
                   }
                 } else {
-                  if (metric <= t.low) armedRef.current = true
-                  if (metric >= t.high && armedRef.current) {
-                    armedRef.current = false
-                    repsRef.current += 1
-                    setReps(repsRef.current)
-                  }
+                  candidateSinceRef.current = null
                 }
               }
               ctx.lineWidth = Math.max(2,canvas.width/420)
