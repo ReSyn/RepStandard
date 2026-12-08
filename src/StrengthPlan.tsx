@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Check, Clock3, Dumbbell, ShieldCheck } from 'lucide-react'
+import CameraCoach from './CameraCoach'
 
 type Exercise = { name: string; dose: string; cue: string; easier: string; section: string; equipment: string }
 type Session = { id: string; day: string; title: string; focus: string; duration: string; level: string; exercises: Exercise[] }
@@ -67,7 +68,7 @@ export default function StrengthPlan({ onComplete }: { onComplete: () => void })
     </div>
     <div className="session-card">
       <div className="session-title-row"><div><span className="eyebrow">{session.day.toUpperCase()} · SESSION {session.id}</span><h2>{session.focus}</h2></div><span className="session-duration"><Clock3 size={14}/>{session.duration}</span></div>
-      <div className="session-guidance"><strong>{session.level}</strong><span>Warm up for 5–10 minutes. Start with 2 sets as written and rest about 60–90 seconds or longer between sets. Do not train to failure or force the listed reps. If your technique changes, stop the set. On Sunday, keep the effort lighter.</span></div>
+      <div className="session-guidance"><strong>{session.level}</strong><span>Warm up for 5–10 minutes. Start with 2 sets as written. The camera coach counts only movements it can estimate from visible joint angles; other exercises stay manual. After a counted set, it starts a 75-second rest countdown. Do not train to failure or force the listed reps. If your technique changes, stop the set. On Sunday, keep the effort lighter.</span></div>
       <div className="exercise-list">
         {session.exercises.map((exercise, i) => {
           const key = session.id + i
@@ -75,7 +76,7 @@ export default function StrengthPlan({ onComplete }: { onComplete: () => void })
           return <div className="exercise-group" key={key}>{showSection && <h3 className="exercise-group-title">{exercise.section}</h3>}<label className={checked[key] ? 'exercise-row exercise-done' : 'exercise-row'}>
             <input type="checkbox" checked={!!checked[key]} onChange={e => setChecked(v => ({ ...v, [key]: e.target.checked }))}/>
             <span className="exercise-check"><Check size={14}/></span>
-            <span className="exercise-info"><strong>{exercise.name}</strong><b>{exercise.dose}</b><small>Equipment: {exercise.equipment}</small><small>{exercise.cue}</small><small className="easier-option">Easier option: {exercise.easier}</small></span>
+            <span className="exercise-info"><strong>{exercise.name}</strong><b>{exercise.dose}</b><small>Equipment: {exercise.equipment}</small><small>{exercise.cue}</small><small className="easier-option">Easier option: {exercise.easier}</small><CameraCoach exercise={exercise.name} target={Number(exercise.dose.match(/×\s*(?:\d+–)?(\d+)\s*reps/)?.[1] ?? 10)} sets={2}/></span>
           </label></div>
         })}
       </div>
